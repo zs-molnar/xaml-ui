@@ -168,7 +168,22 @@ export class NumberBoxComponent extends FrameworkElementComponent {
       case 'PageDown':
         this.Value -= this.LargeChange;
         break;
+      case 'Escape':
+        this.revertText(event);
+        break;
     }
+  }
+
+  // Discards typed, not yet committed text
+  private revertText(event: KeyboardEvent) {
+    this.updateText();
+    const input = this._input.nativeElement;
+    if (input.value === this._text) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    input.value = this._text;
+    input.select();
   }
 
   @HostListener('click', [])

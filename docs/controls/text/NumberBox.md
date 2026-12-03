@@ -38,6 +38,7 @@ From [FrameworkElement](../FrameworkElement.md): `Width`, `Height`, `Margin`, `P
 | ArrowDown | -SmallChange |
 | PageUp | +LargeChange |
 | PageDown | -LargeChange |
+| Escape | Reverts typed, uncommitted text |
 
 ## Spin Buttons
 
