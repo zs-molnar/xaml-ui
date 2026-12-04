@@ -38,6 +38,17 @@
 
 textarea {
   resize: none;
+
+  //Sized by lines (MinLines / MaxLines): no vertical padding, so a box scrolled to a line shows all of it and
+  //none of its neighbours (padding left part of the line above showing). A single-line input has 1px of padding
+  //above and below its line; it is given here as margin instead, outside the scrolled area, so a one-line box is
+  //as tall as a single-line one.
+  &.lines {
+    box-sizing: border-box;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin: 1px 0;
+  }
 }
 
 .text-box {

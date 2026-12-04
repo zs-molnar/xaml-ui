@@ -16,6 +16,8 @@ Text input control. Renders as `<input>` when `TextWrapping="NoWrap"` (default) 
 | `TextWrapping` | `'NoWrap' \| 'Wrap'` | `'NoWrap'` | NoWrap = single-line `<input>`, Wrap = multi-line `<textarea>` |
 | `UpdateTrigger` | `'PropertyChanged' \| 'LostFocus'` | `'PropertyChanged'` | When to emit changes |
 | `Pattern` | `string` | — | Regex pattern for input validation |
+| `MinLines` | `number` | — | Multi-line only: sizes the box to its text, at least this many lines (default 1 when only `MaxLines` is set) |
+| `MaxLines` | `number` | — | Multi-line only: sizes the box to its text, at most this many lines, then scrolls; `1` keeps it one line high, as tall as a single-line box |
 
 | Output | Type | Description |
 |---|---|---|
@@ -26,6 +28,13 @@ Text input control. Renders as `<input>` when `TextWrapping="NoWrap"` (default) 
 | Method | Description |
 |---|---|
 | `Focus()` | Programmatically focus the input |
+
+## Keyboard Support
+
+| Key | Action |
+|---|---|
+| Enter | Commits the text (single-line only; multi-line inserts a new line) |
+| Escape | Reverts typed, uncommitted text |
 
 ## Inherited Properties
 
@@ -49,6 +58,18 @@ From [FrameworkElement](../FrameworkElement.md): `Width`, `Height`, `Margin`, `P
 
 ```html
 <TextBox [(Text)]="description" TextWrapping="Wrap" Height="100px" />
+```
+
+**Multi-line, growing with its text from 4 to 12 lines, then scrolling:**
+
+```html
+<TextBox [(Text)]="notes" TextWrapping="Wrap" [MinLines]="4" [MaxLines]="12" />
+```
+
+**Multi-line, kept one line high (Enter still starts a new line; the caret's line scrolls into view):**
+
+```html
+<TextBox [(Text)]="notes" TextWrapping="Wrap" [MaxLines]="1" />
 ```
 
 **With ViewChild focus:**
