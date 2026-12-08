@@ -97,6 +97,7 @@ export abstract class FlyoutBaseComponent implements OnDestroy {
   private async hideOverlay() {
     //Start hide animation
     this.isVisible = false;
+    this._changeDetector.markForCheck();
 
     //Remove event handlers
     if (this._backdropContextMenuSubscription) {
