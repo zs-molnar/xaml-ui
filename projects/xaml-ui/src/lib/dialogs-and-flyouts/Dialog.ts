@@ -1,5 +1,5 @@
 import { Overlay, OverlayConfig } from "@angular/cdk/overlay";
-import { Component, ContentChild, EventEmitter, Output, Renderer2, TemplateRef, ViewChild, ViewContainerRef } from "@angular/core";
+import { ChangeDetectorRef, Component, ContentChild, EmbeddedViewRef, EventEmitter, Output, Renderer2, TemplateRef, ViewChild, ViewContainerRef } from "@angular/core";
 import { resume_after, resume_on_event } from "../Common";
 import { TemplatePortal } from "@angular/cdk/portal";
 import { DialogPresenter } from "../primitives/DialogPresenter";
@@ -14,6 +14,7 @@ export abstract class Dialog {
 
   private _overlay!: Overlay;
   private _viewContainerRef!: ViewContainerRef;
+  private _changeDetector!: ChangeDetectorRef;
   @ViewChild('xaml-dialog-presenter') private _dialogPresenter?: DialogPresenter;
 
   IsBackdropDismissEnabled = false;
@@ -22,6 +23,7 @@ export abstract class Dialog {
     let component = container.createComponent(type);
     component.instance._overlay = container.injector.get(Overlay);
     component.instance._viewContainerRef = container.injector.get(ViewContainerRef);
+    component.instance._changeDetector = component.changeDetectorRef;
     component.instance.Closed.subscribe(() => component.destroy());
     return component.instance;
   }
@@ -52,10 +54,15 @@ export abstract class Dialog {
       this._viewContainerRef
     );
 
-    overlayRef.attach(templatePortal);
+    let view: EmbeddedViewRef<any> = overlayRef.attach(templatePortal);
 
     //Wait for UI to instantiate
     await resume_after(0);
+
+    //The dialog and its content live in the container it was created in, and are checked only when that is: a
+    //host that is not checked now (an OnPush view) would leave the presenter query unset, and the dialog would
+    //never fade in. So the dialog checks itself here, and its content whenever it changes it below.
+    this._changeDetector.detectChanges();
 
     //Disable backdrop menu
     let renderer = this._viewContainerRef.injector.get(Renderer2);
@@ -65,7 +72,10 @@ export abstract class Dialog {
     if(this.IsBackdropDismissEnabled) overlayRef.backdropClick().subscribe(() => this.Hide());
 
     //Fade-in
-    if (this._dialogPresenter) this._dialogPresenter.IsVisible = true;
+    if (this._dialogPresenter) {
+      this._dialogPresenter.IsVisible = true;
+      view.detectChanges();
+    }
 
     //Wait for close
     await resume_on_event(this.Closed);
@@ -73,6 +83,7 @@ export abstract class Dialog {
     //Fade-out
     if (this._dialogPresenter) {
       this._dialogPresenter.IsVisible = false;
+      view.detectChanges();
       await resume_after(DialogPresenter.TransitionDuration);
     }
 
